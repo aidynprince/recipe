@@ -1,89 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Aidyn Recipe Management</title>
-        <link rel="stylesheet" href="./style.css" />
-    </head>
-    <body>
-        <div class="container">
-            <h2>Aidyn Recipe Management</h2>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Haven</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1 class="logo">Recipe Haven</h1>
+      <nav>
+        <button class="tab-btn active" data-tab="home">Home</button>
+        <button class="tab-btn" data-tab="browse">Browse</button>
+        <button class="tab-btn" data-tab="search">Search</button>
+        <button class="tab-btn" data-tab="myrecipes">My Recipes</button>
+        <button class="tab-btn" data-tab="favorites">Saved</button>
+      </nav>
+    </div>
+  </header>
 
-            <div class="search-container">
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search recipes..."
-                />
-                <button onclick="searchRecipes()">Search</button>
-            </div>
-
-            <div class="category-filter">
-                <button
-                    class="category-btn"
-                    onclick="filterByCategory('Dessert')"
-                >
-                    Dessert
-                </button>
-                <button
-                    class="category-btn"
-                    onclick="filterByCategory('Main Course')"
-                >
-                    Main Course
-                </button>
-                <button
-                    class="category-btn"
-                    onclick="filterByCategory('Appetizer')"
-                >
-                    Appetizer
-                </button>
-                <button class="category-btn" onclick="renderRecipes()">
-                    All Recipes
-                </button>
-            </div>
-
-            <label for="recipeName">Recipe Name</label>
-            <input
-                type="text"
-                id="recipeName"
-                placeholder="e.g., Chocolate Cake"
-            />
-
-            <label for="ingredients">Ingredients</label>
-            <textarea
-                id="ingredients"
-                rows="4"
-                placeholder="List ingredients here..."
-            ></textarea>
-
-            <label for="instructions">Instructions</label>
-            <textarea
-                id="instructions"
-                rows="4"
-                placeholder="Describe preparation steps..."
-            ></textarea>
-
-            <label for="category">Category</label>
-            <select id="category">
-                <option value="Dessert">Dessert</option>
-                <option value="Main Course">Main Course</option>
-                <option value="Appetizer">Appetizer</option>
-                <option value="Custom">Custom</option>
-            </select>
-
-            <input
-                type="text"
-                id="customCategory"
-                placeholder="Enter custom category (if selected above)"
-                style="display: none"
-            />
-
-            <button onclick="addRecipe()">Add Recipe</button>
-
-            <div class="recipe-list" id="recipeList"></div>
+  <main>
+    <!-- HOME -->
+    <section id="tab-home" class="tab-content active">
+      <div class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-body">
+          <span class="hero-badge">Random Recipe</span>
+          <h2 id="hero-title">Loading...</h2>
+          <p id="hero-meta"></p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="showRecipeDetail(state.heroMeal)">View Recipe</button>
+            <button class="btn-outline" onclick="loadRandomRecipe()">Shuffle</button>
+          </div>
         </div>
+      </div>
+      <section class="section">
+        <h2 class="section-title">Browse by Category</h2>
+        <div class="category-grid" id="home-categories"></div>
+      </section>
+      <section class="section">
+        <h2 class="section-title">Explore Cuisines</h2>
+        <select id="homeCountrySelect" class="country-select" onchange="onHomeCountryChange()">
+          <option value="">Select a cuisine...</option>
+        </select>
+      </section>
+    </section>
 
-        <script src="./script.js"></script>
-    </body>
+    <!-- BROWSE -->
+    <section id="tab-browse" class="tab-content">
+      <div class="browse-header">
+        <h2>Explore Recipes</h2>
+        <div class="browse-tabs">
+          <button class="browse-tab active" data-browse="categories">Categories</button>
+          <button class="browse-tab" data-browse="areas">Cuisines</button>
+          <button class="browse-tab" data-browse="ingredients">Ingredients</button>
+        </div>
+      </div>
+      <div id="browse-grid" class="browse-grid"></div>
+      <div id="browse-filter-bar" class="browse-filter-bar" style="display:none">
+        <span id="browse-filter-label" class="filter-label"></span>
+        <select id="browseCountryFilter" onchange="applyCategoryCountryFilter()">
+          <option value="">All Countries</option>
+        </select>
+        <span id="browse-result-count" class="result-count"></span>
+      </div>
+      <div id="browse-results" class="recipe-grid"></div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="tab-search" class="tab-content">
+      <div class="search-section">
+        <h2>Search Recipes</h2>
+        <div class="search-filters">
+          <select id="countryFilter">
+            <option value="">All Cuisines</option>
+          </select>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Search meals..." autocomplete="off" />
+          <button onclick="executeSearch()">Search</button>
+        </div>
+        <div class="search-hints" id="search-hints"></div>
+        <div id="search-results" class="recipe-grid"></div>
+      </div>
+    </section>
+
+    <!-- MY RECIPES -->
+    <section id="tab-myrecipes" class="tab-content">
+      <div class="my-recipes-layout">
+        <div class="recipe-form-card">
+          <h2>Add a Recipe</h2>
+          <p class="form-hint">All fields required. Recipes display like API meals.</p>
+
+          <label for="recipeName">Recipe Name</label>
+          <input type="text" id="recipeName" placeholder="e.g. Jollof Rice, Groundnut Soup" />
+
+          <label for="ingredients">Ingredients <span class="field-note">(comma-separated)</span></label>
+          <textarea id="ingredients" rows="3" placeholder="2 cups rice, 5 Roma tomatoes, 1 onion, 3 cloves garlic, 1 tsp salt"></textarea>
+
+          <label for="instructions">Instructions <span class="field-note">(step-by-step)</span></label>
+          <textarea id="instructions" rows="5" placeholder="1. Blend tomatoes and onions until smooth.&#10;2. Heat oil in a pot, add tomato paste and fry for 5 mins.&#10;3. Pour in blended mixture and cook for 30 mins."></textarea>
+
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="">Select a category...</option>
+            <option value="Main Course">Main Course</option>
+            <option value="Soup">Soup</option>
+            <option value="Stew">Stew</option>
+            <option value="Snack">Snack</option>
+            <option value="Beverage">Beverage</option>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Dessert">Dessert</option>
+            <option value="Sauce">Sauce</option>
+            <option value="Side Dish">Side Dish</option>
+            <option value="Street Food">Street Food</option>
+            <option value="Rice">Rice</option>
+            <option value="Swallow">Swallow</option>
+            <option value="Appetizer">Appetizer</option>
+            <option value="Custom">Custom</option>
+          </select>
+
+          <input type="text" id="customCategory" placeholder="Enter custom category" style="display:none" />
+
+          <button class="btn-primary" onclick="addRecipe()">Add Recipe</button>
+        </div>
+        <div class="my-recipes-list">
+          <h2>My Recipes</h2>
+          <div id="my-recipes-grid" class="recipe-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section id="tab-favorites" class="tab-content">
+      <h2>Saved Recipes</h2>
+      <div id="favorites-grid" class="recipe-grid"></div>
+    </section>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="modal-overlay">
+    <div class="modal-scrim" onclick="closeRecipeModal()"></div>
+    <div class="modal-box">
+      <button class="modal-x" onclick="closeRecipeModal()">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Instructions Modal (for user recipes) -->
+  <div id="instructionsModal" class="modal-overlay">
+    <div class="modal-scrim" onclick="hideInstructionsPopup()"></div>
+    <div class="modal-box modal-sm">
+      <button class="modal-x" onclick="hideInstructionsPopup()">&times;</button>
+      <div id="instructions-body"></div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
 </html>
