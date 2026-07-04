@@ -172,10 +172,18 @@ async function loadRandomRecipe() {
 }
 
 const CATEGORY_ICONS = {
-  'Soup': '🥣', 'Stew': '🍲', 'Main Course': '🍽️',
-  'Snack': '🥜', 'Beverage': '🥤', 'Dessert': '🍰',
-  'Sauce': '🥫', 'Side Dish': '🥗', 'Street Food': '🌮',
-  'Breakfast': '🌅', 'Rice': '🍚', 'Swallow': '🥟',
+  'Soup': 'https://upload.wikimedia.org/wikipedia/commons/5/5f/Banga_Soup_Preparation.jpg',
+  'Stew': 'https://upload.wikimedia.org/wikipedia/commons/d/d8/Pot_of_Egusi_soup.jpg',
+  'Main Course': 'https://upload.wikimedia.org/wikipedia/commons/e/e0/Waakye_in_leaf.jpg',
+  'Snack': 'https://upload.wikimedia.org/wikipedia/commons/7/77/Plantain_chips.jpg',
+  'Beverage': 'https://upload.wikimedia.org/wikipedia/commons/0/01/Sobolo_and_bread.jpg',
+  'Dessert': 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Woman_frying_bofrots_001.jpg',
+  'Sauce': 'https://upload.wikimedia.org/wikipedia/commons/7/79/Kenkey_and_Shito_%28Chili%29.jpg',
+  'Side Dish': 'https://upload.wikimedia.org/wikipedia/commons/5/5c/%E2%80%9CKelewele%E2%80%9D_in_Ghana.jpg',
+  'Street Food': 'https://upload.wikimedia.org/wikipedia/commons/2/26/Beef_Kebab.jpg',
+  'Breakfast': 'https://upload.wikimedia.org/wikipedia/commons/3/3e/Hausa_Koko_2.png',
+  'Rice': 'https://upload.wikimedia.org/wikipedia/commons/4/4c/Jollof_rice_with_vegetable.jpg',
+  'Swallow': 'https://upload.wikimedia.org/wikipedia/commons/5/53/Fufu_in_groundnut_soup_with_fish.jpg',
 };
 
 function getLocalRecipeCategories() {
@@ -205,11 +213,14 @@ async function loadHomeCategories() {
       .join('') +
       getLocalRecipeCategories()
         .map(
-          (g) => `
+          (g) => {
+            const isUrl = g.icon.startsWith('http') || g.icon.startsWith('./') || g.icon.startsWith('/');
+            return `
         <div class="category-card ghana-cat" onclick="switchTab('browse'); filterByCategory('${escapeHtml(g.name)}')">
-          <div class="ghana-cat-icon">${g.icon}</div>
+          ${isUrl ? `<img src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.name)}" loading="lazy" />` : `<div class="ghana-cat-icon">${g.icon}</div>`}
           <span>${escapeHtml(g.name)}</span>
-        </div>`
+        </div>`;
+          }
         )
         .join('');
   } catch (e) {
@@ -233,11 +244,14 @@ async function loadBrowseCategories() {
       .join('') +
       getLocalRecipeCategories()
       .map(
-        (g) => `
+        (g) => {
+          const isUrl = g.icon.startsWith('http') || g.icon.startsWith('./') || g.icon.startsWith('/');
+          return `
         <div class="browse-item ghana-cat" onclick="filterByCategory('${escapeHtml(g.name)}')">
-          <span style="font-size:20px;margin-right:4px">${g.icon}</span>
+          ${isUrl ? `<img src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.name)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover" />` : `<span style="font-size:20px;margin-right:4px">${g.icon}</span>`}
           <span>${escapeHtml(g.name)}</span>
-        </div>`
+        </div>`;
+        }
       )
       .join('');
     document.getElementById('browse-results').innerHTML = '';
@@ -595,9 +609,10 @@ function renderUnifiedGrid(container, apiMeals, localRecipes) {
         const countryFlag = r.country ? getFlag(COUNTRY_TO_AREA[r.country] || r.country) : '';
         const timeInfo = r.cookTime ? `⏱ ${r.cookTime}` : '';
         const diffInfo = r.difficulty ? `• ${r.difficulty}` : '';
+        const img = r.image || '';
         return `
       <div class="recipe-card-local" data-local-idx="${idx}">
-        <div class="recipe-card-img-placeholder">🍽️</div>
+        ${img ? `<img class="recipe-card-img" src="${escapeHtml(img)}" alt="${escapeHtml(r.name)}" loading="lazy" />` : '<div class="recipe-card-img-placeholder">🍽️</div>'}
         <div class="recipe-card-body">
           ${r.country ? `<span class="ghana-badge">${countryFlag} ${r.country}</span>` : ''}
           <h3>${escapeHtml(r.name)}</h3>
@@ -692,8 +707,9 @@ function showLocalRecipeDetail(idx) {
     </div>`;
   }
 
+  const img = recipe.image || '';
   body.innerHTML = `
-    <div class="recipe-detail-img" style="background:linear-gradient(135deg,#fff3eb,#e17055);display:flex;align-items:center;justify-content:center;min-height:200px;font-size:64px">🍽️</div>
+    ${img ? `<img class="recipe-detail-img" src="${escapeHtml(img)}" alt="${escapeHtml(recipe.name)}" />` : '<div class="recipe-detail-img" style="background:linear-gradient(135deg,#fff3eb,#e17055);display:flex;align-items:center;justify-content:center;min-height:200px;font-size:64px">🍽️</div>'}
     <div class="recipe-detail-body">
       ${recipe.country ? `<span class="ghana-badge" style="margin-bottom:8px">${countryFlag} ${escapeHtml(recipe.country)}</span>` : ''}
       <h2>${escapeHtml(recipe.name)}</h2>
@@ -840,9 +856,10 @@ function renderMyRecipes() {
       const diffInfo = r.difficulty ? `• ${r.difficulty}` : '';
 
       if (isSeed) {
+        const img = r.image || '';
         return `
       <div class="recipe-card-local" data-local-idx="${i}">
-        <div class="recipe-card-img-placeholder">🍽️</div>
+        ${img ? `<img class="recipe-card-img" src="${escapeHtml(img)}" alt="${escapeHtml(r.name)}" loading="lazy" />` : '<div class="recipe-card-img-placeholder">🍽️</div>'}
         <div class="recipe-card-body">
           ${r.country ? `<span class="ghana-badge">${countryFlag} ${escapeHtml(r.country)}</span>` : ''}
           <h3>${escapeHtml(r.name)}</h3>
@@ -927,9 +944,34 @@ function switchTab(name) {
   }
 }
 
+function toggleMobileNav() {
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('nav-menu').classList.toggle('open');
+}
+
+function closeMobileNav() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('nav-menu').classList.remove('open');
+}
+
+document.addEventListener('click', (e) => {
+  const hamburger = document.getElementById('hamburger');
+  const nav = document.getElementById('nav-menu');
+  if (hamburger.contains(e.target)) {
+    toggleMobileNav();
+    return;
+  }
+  if (nav.classList.contains('open') && !nav.contains(e.target)) {
+    closeMobileNav();
+  }
+});
+
 function setupTabNavigation() {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      closeMobileNav();
+      switchTab(btn.dataset.tab);
+    });
   });
 
   document.querySelectorAll('.browse-tab').forEach((btn) => {
@@ -991,7 +1033,7 @@ async function loadRecipesFromJSON() {
   }
 }
 
-const SEED_VERSION = 'v2';
+const SEED_VERSION = 'v3';
 
 async function seedGhanaianRecipes() {
   const existing = JSON.parse(localStorage.getItem('myRecipes') || '[]');
